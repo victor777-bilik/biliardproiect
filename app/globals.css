@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0e1512;
-  --surface: #141d18;
-  --surface-light: #1a2620;
+  --background: #0a0c0b;
+  --surface: #0f1413;
+  --surface-light: #151b19;
   --felt: #1f7a4d;
   --felt-dark: #16573a;
   --gold: #c9a24b;
@@ -39,4 +39,156 @@ body {
 /* offset pentru ancorele din spatele navbar-ului sticky */
 section[id] {
   scroll-margin-top: 5rem;
+}
+
+/* ———————————————————————————————————————————————————————————
+   Elemente 3D ambientale: bile lucioase, lumini, tacuri, particule.
+   Parallax subtil la cursor (--px/--py setate pe :root de AmbientController)
+   + plutire lentă. Totul compozitat pe GPU (transform/opacity), fără WebGL.
+   ——————————————————————————————————————————————————————————— */
+.amb-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.amb {
+  position: absolute;
+  pointer-events: none;
+}
+/* deplasare după poziția cursorului, scalată cu adâncimea elementului (--dx/--dy) */
+.amb-par {
+  transform: translate3d(
+    calc(var(--px, 0) * var(--dx, 0) * 1px),
+    calc(var(--py, 0) * var(--dy, 0) * 1px),
+    0
+  );
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.amb-float {
+  animation: amb-float var(--dur, 13s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes amb-float {
+  from {
+    transform: translateY(7px) rotate(-1.4deg);
+  }
+  to {
+    transform: translateY(-13px) rotate(1.4deg);
+  }
+}
+.amb-ball {
+  border-radius: 50%;
+  box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.7),
+    inset 0 -7px 14px rgba(0, 0, 0, 0.28);
+}
+.amb-glow {
+  border-radius: 50%;
+  filter: blur(6px);
+  animation: amb-glow var(--dur, 9s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes amb-glow {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+.amb-tw {
+  border-radius: 50%;
+  animation: amb-tw var(--dur, 5s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes amb-tw {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.25);
+  }
+}
+/* Secțiunea „se aprinde" la scroll: pornește neagră, apoi lumina, scena
+   ambientală și conținutul apar lin (efect de levitație pe fâșia transparentă).
+   .is-lit e pus de Stage când secțiunea intră în viewport. */
+.amb-layer {
+  opacity: 0;
+  transition: opacity 1.3s ease;
+}
+.is-lit .amb-layer {
+  opacity: 1;
+}
+/* conținutul se dezvăluie o singură dată (rămâne lizibil la scroll înapoi) */
+.lit-rise {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.is-revealed .lit-rise {
+  opacity: 1;
+  transform: none;
+}
+/* sursele de lumină se aprind/se sting după vizibilitate (.is-lit togglat) */
+.lit-lamp {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.is-lit .lit-lamp {
+  animation: lamp-on 1.3s ease-out forwards;
+}
+.lit-soft {
+  opacity: 0;
+  transition: opacity 1.3s ease;
+}
+.is-lit .lit-soft {
+  opacity: 1;
+}
+/* mic „flicker" de pornire a becului, apoi lumină stabilă */
+@keyframes lamp-on {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.9;
+  }
+  28% {
+    opacity: 0.35;
+  }
+  52% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .amb-par,
+  .amb-float,
+  .amb-glow,
+  .amb-tw,
+  .amb-layer,
+  .lit-rise,
+  .lit-lamp,
+  .lit-soft {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  /* oprește animațiile utilitare Tailwind (săgețile de scroll din hero etc.) */
+  .animate-bounce,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
 }
